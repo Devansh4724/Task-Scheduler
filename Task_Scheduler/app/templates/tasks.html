@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Tasks Page{% endblock %}
+
+{% block content %}
+<h2>Welcome {{ session.get('name', session.get('username', 'User')) }}!</h2>
+<p><a href="{{ url_for('auth.logout') }}">Logout</a></p>
+
+<hr>
+
+<h3>Add a Task</h3>
+<form action="{{ url_for('tasks.home') }}" method="POST">
+    {{ form.hidden_tag() }}
+    <p>
+        {{ form.title.label }}<br>
+        {{ form.title(size=40) }}<br>
+        {% for error in form.title.errors %}
+            <font color="red">{{ error }}</font>
+        {% endfor %}
+    </p>
+    <p>{{ form.submit() }}</p>
+</form>
+
+<hr>
+
+<h3>Your Tasks</h3>
+{% if tasks %}
+    <ul>
+        {% for task in tasks %}
+            <li>
+                {% if task.is_done %}
+                    <s>{{ task.title }}</s>
+                {% else %}
+                    {{ task.title }}
+                {% endif %}
+
+                <form action="{{ url_for('tasks.toggle_task', task_id=task.id) }}" method="POST" style="display:inline;">
+                    {{ form.hidden_tag() }}
+                    <button type="submit">{{ 'Undo' if task.is_done else 'Done' }}</button>
+                </form>
+
+                <form action="{{ url_for('tasks.delete_task', task_id=task.id) }}" method="POST" style="display:inline;">
+                    {{ form.hidden_tag() }}
+                    <button type="submit">Delete</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No tasks yet. Add your first task above.</p>
+{% endif %}
+{% endblock %}
